@@ -1,0 +1,67 @@
+[
+  {
+    "eventName": "todo_created",
+    "eventDescription": "Track when a user creates a new todo item. This is a key conversion event showing active engagement with the app.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_completed",
+    "eventDescription": "Track when a user marks a todo as completed. This shows task completion behavior and engagement depth.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_uncompleted",
+    "eventDescription": "Track when a user marks a todo as incomplete again. This shows users revisiting their tasks.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_deleted",
+    "eventDescription": "Track when a user deletes a todo item. High deletion rates might indicate issues with the app or user satisfaction.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todos_loaded",
+    "eventDescription": "Track when todos are successfully loaded for a user. This is the top of the engagement funnel.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_creation_failed",
+    "eventDescription": "Track when creating a todo fails. This error event helps identify technical issues affecting user experience.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_update_failed",
+    "eventDescription": "Track when updating a todo fails. This error event helps identify technical issues with the update flow.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todo_delete_failed",
+    "eventDescription": "Track when deleting a todo fails. This error event helps identify technical issues with the delete flow.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "todos_fetch_failed",
+    "eventDescription": "Track when fetching todos fails. This error event indicates problems with the initial load experience.",
+    "filePath": "app/page.tsx"
+  },
+  {
+    "eventName": "api_todos_fetched",
+    "eventDescription": "Server-side event tracking when todos are retrieved from the API. Helps measure backend performance and API usage.",
+    "filePath": "app/api/users/[userId]/todos/route.ts"
+  },
+  {
+    "eventName": "api_todo_created",
+    "eventDescription": "Server-side event tracking when a todo is created via API. Helps measure successful API operations.",
+    "filePath": "app/api/users/[userId]/todos/route.ts"
+  },
+  {
+    "eventName": "api_todo_updated",
+    "eventDescription": "Server-side event tracking when a todo is updated via API. Helps measure successful update operations.",
+    "filePath": "app/api/users/[userId]/todos/[itemId]/route.ts"
+  },
+  {
+    "eventName": "api_todo_deleted",
+    "eventDescription": "Server-side event tracking when a todo is deleted via API. Helps measure successful delete operations.",
+    "filePath": "app/api/users/[userId]/todos/[itemId]/route.ts"
+  }
+]
