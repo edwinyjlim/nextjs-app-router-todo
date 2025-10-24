@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'; // v14.x.x
 import { todoItemDb } from '@/lib/db';
+import { getPostHogClient } from '@/lib/posthog-server';
 
 type TodoItem = {
   id: string;
@@ -20,6 +21,18 @@ export const GET = async (
 
 	  // Query the database
 	  const todoItems: TodoItem[] = await todoItemDb.getAll(userId);
+
+    // Track API event
+    const posthog = getPostHogClient();
+    posthog.capture({
+      distinctId: userId,
+      event: 'api_todos_fetched',
+      properties: {
+        userId: userId,
+        todoCount: todoItems.length,
+      },
+    });
+    await posthog.shutdown();
 
     return NextResponse.json({ todoItems: todoItems }, { status: 200 });
 	} catch (error) {
@@ -45,6 +58,19 @@ export const POST = async (
 
     // Handle your business logic here (e.g., update the database)
     const newTodoItem = await todoItemDb.createOne(userId, title);
+
+    // Track API event
+    const posthog = getPostHogClient();
+    posthog.capture({
+      distinctId: userId,
+      event: 'api_todo_created',
+      properties: {
+        userId: userId,
+        todoId: newTodoItem.id,
+        todoTitle: newTodoItem.title,
+      },
+    });
+    await posthog.shutdown();
 
     return NextResponse.json(newTodoItem, { status: 201 });
   } catch (error) {

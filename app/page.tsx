@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 
 interface TodoItem {
   id: string;
@@ -59,14 +60,27 @@ export default function Home() {
 
   useEffect(() => {
     loadTodos();
+    // Identify user with PostHog
+    posthog.identify("user123", {
+      userId: "user123",
+    });
   }, []);
 
   async function loadTodos() {
     try {
       const fetchedTodos: TodoItem[] = await fetchTodos();
       setTodos(fetchedTodos);
+      posthog.capture("todos_loaded", {
+        userId: "user123",
+        todoCount: fetchedTodos.length,
+      });
     } catch (error) {
       console.error("Failed to load todos:", error);
+      posthog.capture("todos_fetch_failed", {
+        userId: "user123",
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      posthog.captureException(error);
     }
   }
 
@@ -75,31 +89,71 @@ export default function Home() {
     try {
       const newTodo = await addTodo(newTodoTitle);
       setTodos([...todos, newTodo]);
+      posthog.capture("todo_created", {
+        userId: "user123",
+        todoId: newTodo.id,
+        todoTitle: newTodo.title,
+        totalTodos: todos.length + 1,
+      });
       setNewTodoTitle("");
     } catch (error) {
       console.error("Failed to add todo:", error);
+      posthog.capture("todo_creation_failed", {
+        userId: "user123",
+        todoTitle: newTodoTitle,
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      posthog.captureException(error);
     }
   }
 
   async function handleToggleComplete(id: string, completed: boolean) {
     try {
       await updateTodo(id, { completed: !completed });
+      const todo = todos.find((t) => t.id === id);
       setTodos(
         todos.map((todo) =>
           todo.id === id ? { ...todo, completed: !completed } : todo
         )
       );
+      posthog.capture(!completed ? "todo_completed" : "todo_uncompleted", {
+        userId: "user123",
+        todoId: id,
+        todoTitle: todo?.title,
+        newStatus: !completed,
+      });
     } catch (error) {
       console.error("Failed to update todo:", error);
+      posthog.capture("todo_update_failed", {
+        userId: "user123",
+        todoId: id,
+        action: "toggle_complete",
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      posthog.captureException(error);
     }
   }
 
   async function handleDeleteTodo(id: string) {
     try {
+      const todo = todos.find((t) => t.id === id);
       await deleteTodo(id);
       setTodos(todos.filter((todo) => todo.id !== id));
+      posthog.capture("todo_deleted", {
+        userId: "user123",
+        todoId: id,
+        todoTitle: todo?.title,
+        wasCompleted: todo?.completed,
+        remainingTodos: todos.length - 1,
+      });
     } catch (error) {
       console.error("Failed to delete todo:", error);
+      posthog.capture("todo_delete_failed", {
+        userId: "user123",
+        todoId: id,
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      posthog.captureException(error);
     }
   }
 
